@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.about_title }}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main class="wide">
+<nav class="topbar">
+  <div class="nav-links">
+    <a class="nav-link" href="/?lang={{ lang }}">{{ t.nav_home }}</a>
+    <a class="nav-link" href="/history?lang={{ lang }}">{{ t.nav_history }}</a>
+    <a class="nav-link active" href="/about?lang={{ lang }}">{{ t.nav_about }}</a>
+  </div>
+  <form method="get" action="/about" class="lang-form">
+    <label class="lang">{{ t.language }}
+      <select name="lang" id="lang" data-action="/about">{% for code, name in languages.items() %}<option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    </label>
+  </form>
+</nav>
+
+<h1>{{ t.about_title }}</h1>
+<section class="about-card">
+  <p>{{ t.about_intro }}</p>
+  <h2>{{ t.about_features_title }}</h2>
+  <ul>
+    <li>{{ t.about_f1 }}</li>
+    <li>{{ t.about_f2 }}</li>
+    <li>{{ t.about_f3 }}</li>
+    <li>{{ t.about_f4 }}</li>
+    <li>{{ t.about_f5 }}</li>
+  </ul>
+  <h2>{{ t.about_limits_title }}</h2>
+  <ul>
+    <li>{{ t.about_limits_1 }}</li>
+    <li>{{ t.about_limits_2 }}</li>
+    <li>{{ t.about_limits_3 }}</li>
+  </ul>
+</section>
+
+<div class="btn-row">
+  <a class="button" href="/?lang={{ lang }}">{{ t.again }}</a>
+  <a class="button secondary" href="/history?lang={{ lang }}">{{ t.history }}</a>
+</div>
+</main><script src="/static/script.js"></script></body></html>

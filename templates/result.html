@@ -1,0 +1,289 @@
+
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.title }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+<main class="wide">
+
+<nav class="topbar">
+  <div class="nav-links">
+    <a class="nav-link" href="/?lang={{ lang }}">{{ t.nav_home }}</a>
+    <a class="nav-link" href="/history?lang={{ lang }}">{{ t.nav_history }}</a>
+    <a class="nav-link" href="/about?lang={{ lang }}">{{ t.nav_about }}</a>
+  </div>
+
+  {% if r.history_id %}
+  <form method="get" action="/history/{{ r.history_id }}" class="lang-form">
+    <label class="lang">
+      {{ t.language }}
+      <select name="lang" id="lang" data-action="/history/{{ r.history_id }}">
+        {% for code, name in languages.items() %}
+        <option value="{{ code }}" {% if code == lang %}selected{% endif %}>
+          {{ name }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+  {% else %}
+  <form method="post" action="/scan" class="lang-form">
+    <input type="hidden" name="url" value="{{ r.url }}">
+    <textarea name="content" hidden>{{ content }}</textarea>
+    <input type="hidden" name="switch" value="1">
+    <input type="hidden" name="scan_source" value="{{ r.scan_source or 'url' }}">
+    {% if r.fetched is not none %}
+    <input type="hidden" name="fetch" value="1">
+    {% endif %}
+    <label class="lang">
+      {{ t.language }}
+      <select name="lang" id="lang" data-action="/scan">
+        {% for code, name in languages.items() %}
+        <option value="{{ code }}" {% if code == lang %}selected{% endif %}>
+          {{ name }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+  {% endif %}
+</nav>
+
+<h1>{{ t['cat_' + r.result_category] }}</h1>
+
+{% if r.result_category == 'verified_official' %}
+<section class="category-banner low">
+  <p><strong>{{ t.verified_domain_msg }}</strong></p>
+
+  <p>
+    {{ t.verified_domain_label }}:
+    <span class="chip chip-ok">{{ r.verified_domain }}</span>
+    {% if r.portal_name %} ({{ r.portal_name }}){% endif %}
+  </p>
+
+  <p class="muted">{{ t.verified_domain_caveat }}</p>
+
+  {% if r.open_allowed %}
+  <a class="button btn-official"
+     href="{{ r.url }}"
+     target="_blank"
+     rel="noopener noreferrer">
+    {{ t.open_official_btn }}
+  </a>
+  {% else %}
+  <p class="alert medium">{{ t.open_blocked_note }}</p>
+  {% endif %}
+</section>
+
+{% elif r.result_category == 'likely_suspicious' %}
+<section class="category-banner high">
+  <p><strong>{{ t.suspicious_category_msg }}</strong></p>
+  <p class="muted">{{ t.official_portals_hint }}</p>
+</section>
+
+{% else %}
+<section class="category-banner medium">
+  <p><strong>{{ t.unable_verify_msg }}</strong></p>
+  <p class="muted">{{ t.official_portals_hint }}</p>
+</section>
+{% endif %}
+
+<!-- Content risk message -->
+{% if r.verdict == 'v_suspicious' %}
+<p class="alert {{ r.level }}">
+  {{ t[r.verdict] }} — {{ t['w_' + r.level] }}
+</p>
+
+{% elif r.result_category == 'verified_official' %}
+<p class="alert {{ r.level }}">
+  {{ t[r.level] }} — {{ t['w_' + r.level] }}
+</p>
+
+{% else %}
+<p class="alert {{ r.level }}">
+  {{ t[r.verdict] }} — {{ t['w_' + r.level] }}
+</p>
+{% endif %}
+
+<div class="grid">
+
+  <section class="score">
+    <h2>{{ t.score }}</h2>
+
+    <div class="ring {{ r.level }}" style="--p: {{ r.score }};"></div>
+      <b>{{ r.score }}</b>
+    </div>
+
+    <strong>{{ t[r.level] }}</strong>
+
+    {% if r.parts %}
+    <h3>{{ t.breakdown }}</h3>
+    <ul>
+      {% for name, points in r.parts.items() %}
+      <li>{{ t['p_' + name] }}: +{{ points }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>{{ t.scanned }}</h2>
+    <p class="url">{{ r.url }}</p>
+
+    <h2>{{ t.domain_verification }}</h2>
+    <p>
+      {% if r.domain_verified %}
+      {{ t.verified_domain_label }}:
+      <strong>{{ r.verified_domain }}</strong>
+      {% else %}
+      {{ t.not_verified_domain }}
+      {% endif %}
+    </p>
+
+    <h2>{{ t.ml }}</h2>
+    <p>
+      {% if r.probability is none %}
+      {{ t.ml_missing }}
+      {% else %}
+      {{ t.ml_bad if r.probability >= 0.5 else t.ml_ok }}
+      {% endif %}
+    </p>
+
+    <h2>{{ t.https }}</h2>
+    <p>{{ t.https_yes if r.https else t.https_no }}</p>
+  </section>
+
+  <section>
+    <h2>{{ t.keywords }}</h2>
+
+    <p>
+      {% for k in r.keywords %}
+      <span class="chip">{{ k }}</span>
+      {% else %}
+      {{ t.none }}
+      {% endfor %}
+    </p>
+
+    <h2>{{ t.analysis }}</h2>
+
+    {% if r.fetched is not none %}
+    <p>{{ t.fetch_ok if r.fetched else t.fetch_fail }} {{ r.title }}</p>
+    {% endif %}
+
+    {% if not r.has_text %}
+    <p>{{ t.no_text }}</p>
+    <p class="muted">{{ t.trap_manual_hint }}</p>
+    {% else %}
+    <ul>
+      {% for p in r.patterns %}
+      <li>{{ t['why_' + p] }}</li>
+      {% else %}
+      <li>{{ t.none }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>{{ t.traps_heading }}</h2>
+
+    {% if r.form_labels_count %}
+    <p class="muted">
+      {{ t.form_labels_analyzed }}: {{ r.form_labels_count }}
+    </p>
+    {% endif %}
+
+    {% if r.traps %}
+    <ul>
+      {% for trap in r.traps %}
+      <li>
+        <strong>{{ t[trap] }}:</strong>
+        {{ t['why_' + trap] }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>{{ t.no_traps }}</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>{{ t.why }}</h2>
+    <ul>
+      {% for line in reasons %}
+      <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>{{ t.advice }}</h2>
+    <ul>
+      {% for line in advice %}
+      <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+</div>
+
+<section class="wa-box" id="whatsapp-share-section">
+  <h2>{{ t.wa_heading }}</h2>
+
+  <label for="wa-message">{{ t.wa_review_label }}</label>
+
+  <textarea id="wa-message" rows="7" readonly>{{ wa_message }}</textarea>
+
+  <label class="inline-check">
+    <input type="checkbox" id="wa-confirm">
+    <span>{{ t.wa_confirm_check }}</span>
+  </label>
+
+  <div class="btn-row">
+    <button type="button"
+            id="wa-share-btn"
+            data-wa-url="{{ wa_url }}"
+            data-need-confirm="{{ t.wa_confirm_needed }}">
+      {{ t.wa_share_btn }}
+    </button>
+
+    <button type="button"
+            id="copy-warning-btn"
+            class="secondary"
+            data-copied="{{ t.wa_copied }}">
+      {{ t.wa_copy_btn }}
+    </button>
+  </div>
+
+  <div id="wa-confirmed-box" class="wa-confirm-panel" hidden>
+    <a class="button btn-official"
+       id="wa-open-link"
+       href="{{ wa_url }}"
+       target="_blank"
+       rel="noopener noreferrer">
+      {{ t.wa_confirm_btn }}
+    </a>
+  </div>
+
+  <p id="wa-status" class="muted" role="status"></p>
+</section>
+
+<div class="btn-row">
+  <a class="button" href="/?lang={{ lang }}">{{ t.again }}</a>
+  <a class="button secondary" href="/history?lang={{ lang }}">
+    {{ t.history }}
+  </a>
+</div>
+
+<p class="muted">{{ t.limit }}</p>
+
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.title }}</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body><main class="wide">
+<nav class="topbar">
+  <div class="nav-links">
+    <a class="nav-link active" href="/?lang={{ lang }}">{{ t.nav_home }}</a>
+    <a class="nav-link" href="/history?lang={{ lang }}">{{ t.nav_history }}</a>
+    <a class="nav-link" href="/about?lang={{ lang }}">{{ t.nav_about }}</a>
+  </div>
+  <form method="post" action="/" class="lang-form">
+    <label class="lang">{{ t.language }}
+      <select name="lang" id="lang" data-action="/">{% for code, name in languages.items() %}<option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    </label>
+  </form>
+</nav>
+
+<h1>{{ t.title }}</h1>
+<p>{{ t.desc }}</p>
+
+<div class="grid home-grid">
+  <section>
+    <form method="post" action="/scan" id="scan-form">
+      <input type="hidden" name="lang" value="{{ lang }}" id="scan-lang">
+      {% if error %}<p class="alert high" role="alert">{{ t[error] }}</p>{% endif %}
+      <label for="url">{{ t.url }}</label>
+      <input id="url" name="url" value="{{ url }}" placeholder="https://">
+      <label for="content">{{ t.content }}</label>
+      <textarea id="content" name="content" rows="6">{{ content }}</textarea>
+      <label class="inline-check"><input type="checkbox" name="fetch" value="1"> {{ t.fetch }}</label>
+      <button type="submit">{{ t.scan }}</button>
+    </form>
+    <p class="muted">{{ t.how }}</p>
+  </section>
+
+  <section id="qr-section">
+    <h2>{{ t.qr_heading }}</h2>
+    <p class="muted">{{ t.qr_desc }}</p>
+    <form method="post" action="/qr-scan" enctype="multipart/form-data">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <label for="qr_image">{{ t.qr_file_label }}</label>
+      <input id="qr_image" name="qr_image" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+      <button type="submit" class="secondary">{{ t.qr_decode_btn }}</button>
+    </form>
+
+    {% if qr_result %}
+      {% if qr_result.error %}
+        <p class="alert high" role="alert">{{ t[qr_result.error] }}</p>
+      {% elif qr_result.ok %}
+        <div class="qr-results">
+          <h3>{{ t.qr_results_heading }}</h3>
+          <p class="muted">{{ t.qr_safety_note }}</p>
+          {% for item in qr_result.entries %}
+            <div class="qr-item">
+              <p class="url"><strong>{{ loop.index }}.</strong> {{ item.raw }}</p>
+              {% if item.is_valid_url %}
+                <form method="post" action="/scan" class="inline-form">
+                  <input type="hidden" name="lang" value="{{ lang }}">
+                  <input type="hidden" name="url" value="{{ item.url }}">
+                  <input type="hidden" name="scan_source" value="qr">
+                  <label class="inline-check"><input type="checkbox" name="fetch" value="1"> {{ t.fetch }}</label>
+                  <button type="submit">{{ t.qr_scan_url_btn }}</button>
+                </form>
+              {% else %}
+                <p class="alert medium">{{ t[item.reason] }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<p class="muted">{{ t.limit }}</p>
+</main><script src="/static/script.js"></script></body>
+</html>

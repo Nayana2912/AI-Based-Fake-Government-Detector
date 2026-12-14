@@ -1,0 +1,49 @@
+{
+  "description": "Verified official government domains allowlist. Only exact matches or direct subdomains are treated as verified.",
+  "domains": [
+    {
+      "domain": "india.gov.in",
+      "name": "National Portal of India"
+    },
+    {
+      "domain": "myscheme.gov.in",
+      "name": "myScheme Government Portal"
+    },
+    {
+      "domain": "pmkisan.gov.in",
+      "name": "PM-KISAN Portal"
+    },
+    {
+      "domain": "sevasindhu.karnataka.gov.in",
+      "name": "Seva Sindhu Karnataka Portal"
+    },
+    {
+      "domain": "karnataka.gov.in",
+      "name": "Government of Karnataka"
+    },
+    {
+      "domain": "scholarships.gov.in",
+      "name": "National Scholarship Portal"
+    },
+    {
+      "domain": "digilocker.gov.in",
+      "name": "DigiLocker Portal"
+    },
+    {
+      "domain": "uidai.gov.in",
+      "name": "UIDAI Aadhaar Portal"
+    },
+    {
+      "domain": "pmjay.gov.in",
+      "name": "Ayushman Bharat PM-JAY"
+    },
+    {
+      "domain": "eshram.gov.in",
+      "name": "e-Shram Portal"
+    },
+    {
+      "domain": "ncs.gov.in",
+      "name": "National Career Service"
+    }
+  ]
+}

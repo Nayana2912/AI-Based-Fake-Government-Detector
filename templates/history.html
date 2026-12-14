@@ -1,0 +1,147 @@
+
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t.history }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+<main class="wide">
+
+    <nav class="topbar">
+        <div class="nav-links">
+            <a class="nav-link" href="/?lang={{ lang }}">
+                {{ t.nav_home }}
+            </a>
+
+            <a class="nav-link active" href="/history?lang={{ lang }}">
+                {{ t.nav_history }}
+            </a>
+
+            <a class="nav-link" href="/about?lang={{ lang }}">
+                {{ t.nav_about }}
+            </a>
+        </div>
+
+        <form method="get" action="/history" class="lang-form">
+            <label class="lang">
+                {{ t.language }}
+
+                <select name="lang" id="lang" data-action="/history">
+                    {% for code, name in languages.items() %}
+                    <option value="{{ code }}" {% if code == lang %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </form>
+    </nav>
+
+    <h1>{{ t.history }}</h1>
+
+    {% if error %}
+    <p class="alert high" role="alert">
+        {{ t[error] }}
+    </p>
+    {% endif %}
+
+    <section style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t.time_col }}</th>
+                    <th>{{ t.source }}</th>
+                    <th>{{ t.url }}</th>
+                    <th>{{ t.score_col }}</th>
+                    <th>{{ t.domain_status }}</th>
+                    <th>{{ t.verdict_col }}</th>
+                    <th>{{ t.actions }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.time }}</td>
+
+                    <td>
+                        <span class="chip">
+                            {{ t['src_' + row.source] }}
+                        </span>
+                    </td>
+
+                    <td class="url">{{ row.url }}</td>
+
+                    <td>
+                        {{ row.score }} ({{ t[row.level] }})
+                    </td>
+
+                    <td>
+                        {{ t['cat_' + row.domain_status] }}
+                    </td>
+
+                    <td>
+                        {{ t[row.verdict] }}
+                    </td>
+
+                    <td>
+                        <div class="btn-row">
+
+                            <a class="button btn-sm"
+                               href="/history/{{ row.id }}?lang={{ lang }}">
+                                {{ t.view_result }}
+                            </a>
+
+                            <form method="post"
+                                  action="/history/{{ row.id }}/delete?lang={{ lang }}"
+                                  class="inline-form"
+                                  onsubmit="return confirm('Delete this individual scan record?');">
+
+                                <button type="submit" class="btn-sm">
+                                    {{ t.get('delete', 'Delete') }}
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">{{ t.none }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <div class="btn-row">
+
+        <form method="post"
+              action="/history/clear?lang={{ lang }}"
+              class="inline-form"
+              onsubmit="return confirm('Are you sure you want to delete ALL scan history?');">
+
+            <button type="submit">
+                {{ t['clear'] }}
+            </button>
+
+        </form>
+
+        <a class="button secondary" href="/?lang={{ lang }}">
+            {{ t.again }}
+        </a>
+
+    </div>
+
+</main>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
